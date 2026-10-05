@@ -1,11 +1,9 @@
 # FAQ & Troubleshooting
 
-## Do I need an AI model or an internet connection?
+## Do I need an internet connection?
 
-No. A model only improves the *first pass* of parsing free text. With no model
-reachable, entries are still saved using built-in regex parsing, and every other
-feature — lists, reports, the [[Dashboard]], editing — is fully offline. See
-[[AI Backends]] and [[Natural Language Input]].
+No. jasem is fully offline: every command reads and writes the Markdown files in
+`~/.jasem/` and nothing else.
 
 ## `jasem: command not found`
 
@@ -13,35 +11,47 @@ The script isn't on your `PATH`. If you used pipx, run `pipx ensurepath` and ope
 a new shell. If you used `pip install --user`, add your user-base bin directory
 (e.g. `~/.local/bin`) to `PATH`. See [[Installation]].
 
-## My deadline/duration/amount didn't get parsed
+## I typed the whole thing in one sentence and nothing was parsed
 
-* Confirm what jasem extracted from the confirmation line it prints after adding.
-* If a **duration** or **amount** couldn't be read, jasem warns you and stores
-  the text as-is — it **won't count toward totals** until you fix it:
-  `jasem track set <id> time 1h30min` / `jasem acc set <id> amount 50k`.
-* For dates, check the phrase against the table in [[Natural Language Input]].
-  When in doubt, type an explicit `YYYY-MM-DD`.
-* No model running? Add a bit of structure with commas:
-  `jasem track "1h30min, code review, yesterday, work"`.
+jasem no longer reads deadlines, priorities, or tags out of your text — the
+text is stored exactly as typed and fields come from options:
 
-## "Couldn't parse with the … backend" warnings
+```sh
+jasem todo "pay rent" -d "next friday" -p high -t finance
+jasem track 1h30m "code review" -t work -d yesterday
+jasem acc 50k "lunch with the team" -t food
+```
 
-The configured model wasn't reachable, so jasem fell back to local parsing (the
-entry was still saved). Either start your backend (`ollama serve`) or fix the
-provider settings — run `jasem help` to see the provider, model, and key jasem
-resolved. Details: [[AI Backends]].
+If a task went in with everything in its title, fix it in one go:
+`jasem todo edit 3 --title "pay rent" -d fri -p high -t finance`. See
+[[Dates and Values]].
+
+## jasem says it couldn't read a date, duration, or amount
+
+Nothing was saved. Check the value against [[Dates and Values]]:
+
+* Dates with spaces must be quoted: `-d "next friday"`. One-word forms like
+  `-d fri`, `-d +7d`, or an explicit `YYYY-MM-DD` need no quotes.
+* `track` and `acc` start with the duration or amount **as its own argument**:
+  `jasem track 1h30m code review`, not `jasem track "1h30m code review"`.
 
 ## My task starts with a word like "list" or "done"
 
-That word is read as a command. Force it to be an entry with `add` (tasks) or by
-quoting (track/acc):
+That word is read as a command. Quote the whole title, or use `add`:
 
 ```sh
-jasem todo add "done the dishes tonight"
-jasem track "rm old branches, 20min, work"
+jasem todo "done the dishes" -d tonight
+jasem todo add list everyone for the party
 ```
 
-See the force-add notes on [[Tasks]], [[Time Tracking]], and [[Spending]].
+Time and spending entries start with a duration or amount, so they never clash
+with a command. See [[Tasks]].
+
+## Where did `set` go?
+
+It became `edit`, which takes the same options as adding and can change several
+fields at once: `jasem todo edit 3 -p high -d fri`,
+`jasem track edit 3 --time 2h`, `jasem acc edit 3 --amount 60k`.
 
 ## I deleted something by accident
 
@@ -76,7 +86,7 @@ Colour is automatic on a terminal. Set `NO_COLOR` to force plain text, or
 
 `done` marks a task complete — it leaves the open views but stays in
 `jasem todo all`. `rm` deletes it permanently. There is no "done" for time or
-spending entries; correct them with `set` or delete with `rm`.
+spending entries; correct them with `edit` or delete with `rm`.
 
 ## What currency does `jasem acc` use?
 

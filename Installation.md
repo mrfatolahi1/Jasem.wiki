@@ -35,7 +35,7 @@ python3 -m venv ~/.venvs/jasem
 ## Verify the install
 
 ```sh
-jasem version        # e.g. "jasem 1.0.1"   (also: jasem --version, jasem -v)
+jasem version        # e.g. "Jasem 2.0.0"   (also: jasem --version, jasem -v)
 jasem help           # the full built-in command reference
 jasem                # the dashboard (empty until you add something)
 ```
@@ -46,26 +46,12 @@ The first time you add something, jasem creates the data directory and files for
 you — no setup, no config file:
 
 ```sh
-jasem todo "try jasem out today"
+jasem todo "try jasem out" -d today
 ```
 
 This writes to `~/.jasem/` (`tasks.md`, `timelog.md`, `spending.md`). See
 [[Data Files]] for the format and [[Configuration]] to move the directory
 elsewhere.
-
-## Optional: set up AI parsing
-
-Out of the box, jasem expects a local [Ollama](https://ollama.com) model for the
-best natural-language parsing — but **it works without one too**: if no model is
-reachable, entries are still saved (dates parsed by a built-in regex). To get the
-full experience either run Ollama locally or point jasem at a hosted API; see
-**[[AI Backends]]**.
-
-```sh
-# Local, free, private (the default backend)
-ollama serve
-ollama pull qwen2.5:3b
-```
 
 ## Upgrading
 

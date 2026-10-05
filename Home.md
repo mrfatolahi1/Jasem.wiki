@@ -1,11 +1,11 @@
 # jasem
 
 A plain-text **task manager**, **time tracker**, and **spending log** for your
-terminal, with pluggable AI parsing. Zero dependencies, your data in
-human-readable Markdown, fully offline by default.
+terminal. Short commands with flags, zero dependencies, fully offline, and your
+data in human-readable Markdown.
 
 ```text
-$ jasem todo "pay rent next friday, high priority, finance"
+$ jasem todo "pay rent" -d fri -p high -t finance
 ✓ added #1: pay rent
   priority=high  deadline=2026-06-19  tags=finance
 
@@ -16,25 +16,26 @@ $ jasem todo
  ──────────────────────────── 2 open  ·  1 due today
 ```
 
-You write in plain language; jasem extracts the deadline, priority, and tags for
-you. Everything is stored as Markdown in `~/.jasem/` — grep it, edit it,
-version-control it, sync it however you like.
+The text you type is stored exactly as written; flags set the deadline,
+priority, and tags. Everything is stored as Markdown in `~/.jasem/` — grep it,
+edit it, version-control it, sync it however you like.
 
 ## The idea in one minute
 
 Everything is organised into **three symmetric namespaces** that share the same
-verbs:
+verbs and options:
 
 | Namespace | What it tracks | Add example |
 |-----------|----------------|-------------|
-| **`todo`** | tasks / to-dos | `jasem todo "submit report by friday, work"` |
-| **`track`** | time spent | `jasem track "1h30min code review, work"` |
-| **`acc`** | money spent | `jasem acc "50k lunch with the team, food"` |
+| **`todo`** | tasks / to-dos | `jasem todo "submit report" -d fri -t work` |
+| **`track`** | time spent | `jasem track 1h30m "code review" -t work` |
+| **`acc`** | money spent | `jasem acc 50k "lunch with the team" -t food` |
 
-Each namespace understands the same verbs: a quoted **`"<text>"`** adds an entry,
-then **`list`**, **`tags`**, **`rm`**, and **`set`** view and manage what you
-already have (plus `report` for `track`/`acc`, and task-specific views for
-`todo`). Run **`jasem`** alone for a one-screen [[Dashboard]].
+Adding takes the entry's text (after a duration or amount for `track`/`acc`)
+plus options — `-d` for a date and `-t` for a tag everywhere. Then **`list`**,
+**`tags`**, **`edit`**, and **`rm`** view and manage what you already have (plus
+`report` for `track`/`acc`, and task-specific views for `todo`). Run
+**`jasem`** alone for a one-screen [[Dashboard]].
 
 ## Start here
 
@@ -47,11 +48,10 @@ already have (plus `report` for `track`/`acc`, and task-specific views for
 * **[[Time Tracking]]** — `jasem track`: log time, list, report
 * **[[Spending]]** — `jasem acc`: record spending, list, report
 * **[[Dashboard]]** — the no-arguments home screen
-* **[[Natural Language Input]]** — how dates, durations, and amounts are parsed
+* **[[Dates and Values]]** — what `-d`, `-p`, `-t`, durations, and amounts accept
 
 ## Configuration & internals
 
-* **[[AI Backends]]** — Ollama (default), OpenAI-compatible, or Anthropic
 * **[[Configuration]]** — every environment variable and file location
 * **[[Jalali Calendar]]** — working in the Persian (Shamsi) calendar
 * **[[Data Files]]** — the on-disk Markdown format and hand-editing

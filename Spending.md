@@ -1,36 +1,41 @@
 # Spending (`jasem acc`)
 
-`jasem acc` is a spending log ("acc" as in *accounting*). You describe a purchase
-in plain language; jasem extracts an **amount**, a **title**, an optional longer
-**description**, a **date**, and a **tag**, then lets you list and report on it.
+`jasem acc` is a spending log ("acc" as in *accounting*). Each record has an
+**amount**, a **title**, an optional longer **note**, a **date**, and a **tag**;
+you can then list and report on them.
 
 ## Recording spending
 
-Any text that isn't a known verb is recorded as a new entry:
+Give the amount first, then what it was for, then any options:
 
 ```text
-$ jasem acc "50k lunch with the team yesterday, food"
+$ jasem acc 50k "lunch with the team" -d yesterday -t food
 ✓ recorded #1 50,000 · lunch with the team · 2026-06-16 · #food
 
-$ jasem acc "spent 1.5m on a new phone, the old one finally died"
-✓ recorded #2 1,500,000 · a new phone · today · #general
+$ jasem acc 1.5m "new phone" -n "the old one finally died"
+✓ recorded #2 1,500,000 · new phone · today · #general
   the old one finally died
 ```
 
-* **Amount** understands `50000`, `50k` (50,000), `1.5m` (1,500,000), `1,200`,
-  and bare numbers. The first number found in the text is used, so `paid 50k`
-  reads as 50,000.
-* **Date** defaults to today; say `yesterday`, `monday`, `june 18`, etc.
-* **Tag** defaults to `general` when you don't mention one.
-* A second clause often becomes the **description** (a longer note kept with the
-  record), as in the phone example above.
-* Commas are optional. Recording prints the new entry's **id**.
+| Option | Sets | Default |
+|--------|------|---------|
+| `-n`, `--note` | a longer note kept with the record | none |
+| `-d`, `--date` | the day the money was spent | today |
+| `-t`, `--tag` | the category | `general` |
 
-See [[Natural Language Input]] for the amount and date grammar.
+* The **amount** is its own argument: `50000`, `50k` (50,000), `1.5m`
+  (1,500,000), `1,200`. See [[Dates and Values]].
+* The **title** is stored exactly as typed; unquoted words are joined.
+* Recording prints the new entry's **id**.
 
-> **If an amount can't be read**, jasem still saves the record but warns you —
-> it's stored as-is and **won't count toward totals** until you fix it with
-> `jasem acc set <id> amount …`.
+If the first argument isn't an amount, or there's no title, jasem says so and
+records nothing:
+
+```text
+$ jasem acc "50k lunch, food"
+couldn't read an amount from '50k lunch, food'
+  usage: jasem acc <amount> "<title>" [-n NOTE] [-d DATE] [-t TAG]
+```
 
 > jasem is currency-agnostic: it stores and sums plain numbers and never assumes
 > a currency symbol. Use whatever units you like (toman, dollars, cents) as long
@@ -42,18 +47,18 @@ See [[Natural Language Input]] for the amount and date grammar.
 $ jasem acc list
  Spending ──────────────────────────────────────────
   1  2026-06-16     50,000  lunch with the team  #food
-  2  2026-06-17  1,500,000  a new phone          #general
+  2  2026-06-17  1,500,000  new phone            #general
 ```
 
-`list` accepts an optional **period** and an optional **tag** filter:
+`list` accepts an optional **period** and an optional `-t` **tag** filter:
 
 ```sh
-jasem acc list                 # all records (the default period)
-jasem acc list week            # last 7 days
-jasem acc list month           # last 30 days
-jasem acc list today           # just today
-jasem acc list month food      # last 30 days, only #food
-jasem acc list all rent        # everything tagged rent
+jasem acc list                    # all records (the default period)
+jasem acc list week               # last 7 days
+jasem acc list month              # last 30 days
+jasem acc list today              # just today
+jasem acc list month -t food      # last 30 days, only #food
+jasem acc list -t rent            # everything tagged rent
 ```
 
 **Periods:** `today` · `week` (last 7 days) · `month` (last 30 days) · `all`.
@@ -79,7 +84,7 @@ jasem acc report               # defaults to the last 7 days (week)
 jasem acc report month         # last 30 days
 jasem acc report today
 jasem acc report all
-jasem acc report month food    # last 30 days, only #food
+jasem acc report month -t food # last 30 days, only #food
 ```
 
 **Periods** are the same as for `list`, but `report` **defaults to `week`**. The
@@ -87,30 +92,20 @@ trend compares the chosen window against the equally long window just before it.
 
 ## Correcting records
 
-### Edit a field
+### Edit a record
 
-`set` (alias `edit`) changes one field of one record by id:
+`edit` takes a record id and the options to change — `-n`, `-d`, and `-t` as
+when recording, plus `--amount` and `--title`:
 
 ```sh
-jasem acc set 3 amount 60k
-jasem acc set 3 title "dinner out"
-jasem acc set 3 description "team celebration"
-jasem acc set 3 date yesterday
-jasem acc set 3 tag food
+jasem acc edit 3 --amount 60k
+jasem acc edit 3 --title "dinner out" -n "team celebration"
+jasem acc edit 3 -d yesterday -t food
 ```
 
-**Fields and accepted aliases:**
-
-| Field | Aliases | Notes |
-|-------|---------|-------|
-| `amount` | `amt`, `cost`, `price`, `a` | re-parsed into a canonical `60,000` form |
-| `title` | `text`, `name`, `t` | the short summary |
-| `description` | `desc`, `note`, `notes`, `details` | longer note; a clear-word empties it |
-| `date` | `day`, `d` | any date phrase |
-| `tag` | `category`, `categories`, `c` | a clear-word resets it to `general` |
-
-A clear-word (`none`, `clear`, `-`, …) empties the `description`, and resets the
-`tag` back to the default `general`.
+`--amount` is stored in the canonical `60,000` form. `-n none` empties the note,
+and `-t none` resets the tag to the default `general`. Every value is checked
+before anything is saved, so an unreadable one leaves the record unchanged.
 
 ### Delete records
 
@@ -123,11 +118,6 @@ $ jasem acc rm 2 3 4         # several at once
 
 (`remove`, `del`, `delete` all work too.)
 
-## Force-recording text that starts with a verb
-
-If your purchase description literally starts with `list`, `set`, `rm`, `tags`,
-or `report`, quote it so it's treated as a new record rather than a command.
-
 ## Where spending is stored
 
 Records live in `~/.jasem/spending.md` as a hand-editable Markdown table — see
@@ -135,6 +125,6 @@ Records live in `~/.jasem/spending.md` as a hand-editable Markdown table — see
 
 ## See also
 
-* [[Natural Language Input]] — amount and date parsing in detail
+* [[Dates and Values]] — amounts and dates in detail
 * [[Time Tracking]] — the parallel `jasem track` namespace works the same way
 * [[Command Reference]] — the cheat-sheet

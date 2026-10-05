@@ -1,32 +1,41 @@
 # Time Tracking (`jasem track`)
 
-`jasem track` is a lightweight time log. You describe what you did in plain
-language; jasem extracts a **duration**, a **work description**, a **date**, and
-a **tag**, then lets you list and report on it.
+`jasem track` is a lightweight time log. Each entry has a **duration**, a
+**work description**, a **date**, and a **tag**; you can then list and report
+on them.
 
 ## Logging time
 
-Any text that isn't a known verb is logged as a new entry:
+Give the duration first, then what you worked on, then any options:
 
 ```text
-$ jasem track "1h45min debugging the parser yesterday, work"
+$ jasem track 1h45m "debugging the parser" -d yesterday -t work
 ✓ tracked #1 1h 45min · debugging the parser · 2026-06-16 · #work
 
-$ jasem track "spent half an hour on emails"
-✓ tracked #2 30min · on emails · today · #work
+$ jasem track 30m emails
+✓ tracked #2 30min · emails · today · #work
 ```
 
-* **Duration** understands `2h`, `30 min`, `1h 30min`, `1h45min`, `half an
-  hour`, `an hour and a half`, or a bare number (treated as minutes).
-* **Date** defaults to today; say `yesterday`, `monday`, `june 18`, etc.
-* **Tag** defaults to `work` when you don't mention one.
-* Commas are optional. Logging prints the new entry's **id**.
+| Option | Sets | Default |
+|--------|------|---------|
+| `-d`, `--date` | the day the work happened | today |
+| `-t`, `--tag` | the category | `work` |
 
-See [[Natural Language Input]] for the full duration and date grammar.
+* The **duration** is its own argument: `2h`, `45m`, `1h30m`, `1.5h`, `"1h
+  30min"`, or a bare number (minutes). See [[Dates and Values]].
+* The **work** is stored exactly as typed; unquoted words are joined.
+* For past days use `yesterday`, `-2d`, or `last mon` — a bare `mon` is the
+  *next* Monday.
+* Logging prints the new entry's **id**.
 
-> **If a duration can't be read**, jasem still saves the entry but warns you —
-> it's stored as-is and **won't count toward totals** until you fix it with
-> `jasem track set <id> time …`.
+If the first argument isn't a duration, or there's no work description, jasem
+says so and logs nothing:
+
+```text
+$ jasem track "1h30min code review, work"
+couldn't read a duration from '1h30min code review, work'
+  usage: jasem track <duration> "<work>" [-d DATE] [-t TAG]
+```
 
 ## Listing entries
 
@@ -37,15 +46,15 @@ $ jasem track list
   2  2026-06-17  30min     on emails             #work
 ```
 
-`list` accepts an optional **period** and an optional **tag** filter:
+`list` accepts an optional **period** and an optional `-t` **tag** filter:
 
 ```sh
-jasem track list                 # all entries (the default period)
-jasem track list week            # last 7 days
-jasem track list month           # last 30 days
-jasem track list today           # just today
-jasem track list week work       # last 7 days, only #work
-jasem track list all personal    # everything tagged personal
+jasem track list                    # all entries (the default period)
+jasem track list week               # last 7 days
+jasem track list month              # last 30 days
+jasem track list today              # just today
+jasem track list week -t work       # last 7 days, only #work
+jasem track list -t personal        # everything tagged personal
 ```
 
 **Periods:** `today` · `week` (last 7 days) · `month` (last 30 days) · `all`.
@@ -70,7 +79,7 @@ jasem track report               # defaults to the last 7 days (week)
 jasem track report month         # last 30 days
 jasem track report today
 jasem track report all
-jasem track report week work     # last 7 days, only #work
+jasem track report week -t work  # last 7 days, only #work
 ```
 
 **Periods** are the same as for `list`, but `report` **defaults to `week`**. The
@@ -79,28 +88,20 @@ trend compares the chosen window against the equally long window just before it
 
 ## Correcting entries
 
-### Edit a field
+### Edit an entry
 
-`set` (alias `edit`) changes one field of one entry by id:
+`edit` takes an entry id and the options to change — `-d` and `-t` as when
+logging, plus `--time` and `--work`:
 
 ```sh
-jasem track set 3 time 1h30min
-jasem track set 3 work "reviewing the PR"
-jasem track set 3 date yesterday
-jasem track set 3 tag personal
+jasem track edit 3 --time 1h30m
+jasem track edit 3 --work "reviewing the PR"
+jasem track edit 3 -d yesterday -t personal
 ```
 
-**Fields and accepted aliases:**
-
-| Field | Aliases | Notes |
-|-------|---------|-------|
-| `time` | `duration`, `dur`, `t` | re-parsed into a canonical `1h 30min` form |
-| `work` | `desc`, `description`, `w` | the description text |
-| `date` | `day`, `d` | any date phrase |
-| `tag` | `category`, `categories`, `c` | a clear-word resets it to `work` |
-
-Resetting the tag to a clear-word (`none`, `clear`, `-`, …) sets it back to the
-default `work`.
+`--time` is stored in the canonical `1h 30min` form. `-t none` resets the tag
+to the default `work`. Every value is checked before anything is saved, so an
+unreadable one leaves the entry unchanged.
 
 ### Delete entries
 
@@ -113,12 +114,6 @@ $ jasem track rm 2 3 4         # several at once
 
 (`remove`, `del`, `delete` all work too.)
 
-## Force-logging text that starts with a verb
-
-If what you did literally starts with `list`, `set`, `rm`, `tags`, or `report`,
-quote it so it's treated as a new entry rather than a command — e.g.
-`jasem track "rm old branches, 20min, work"` logs work; it does not delete.
-
 ## Where time is stored
 
 Entries live in `~/.jasem/timelog.md` as a hand-editable Markdown table — see
@@ -126,6 +121,6 @@ Entries live in `~/.jasem/timelog.md` as a hand-editable Markdown table — see
 
 ## See also
 
-* [[Natural Language Input]] — duration and date parsing in detail
+* [[Dates and Values]] — durations and dates in detail
 * [[Spending]] — the parallel `jasem acc` namespace works the same way
 * [[Command Reference]] — the cheat-sheet

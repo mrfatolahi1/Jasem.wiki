@@ -10,7 +10,7 @@ export JASEM_JALALI=true        # also accepts 1 / yes / on
 With the flag on:
 
 ```sh
-jasem todo "pay rent 1405-04-10, finance"   # type deadlines in Jalali
+jasem todo "pay rent" -d 1405-04-10         # type deadlines in Jalali
 jasem todo list                              # dates are shown in Jalali
 ```
 
@@ -23,20 +23,20 @@ jasem todo list                              # dates are shown in Jalali
   input interpretation and display — so the very same files work whether the flag
   is on or off, and you can switch back and forth freely.
 
-## Relative phrases still work
+## Relative dates still work
 
-Natural-language dates are calendar-agnostic — the same number of days is the
-same span in either calendar. So these behave identically with the flag on:
+Relative dates are calendar-agnostic — the same number of days is the same span
+in either calendar. So these behave identically with the flag on:
 
 ```sh
-jasem todo "submit report tomorrow, work"
-jasem todo "renew passport in 3 weeks"
-jasem track "2h design work yesterday"
+jasem todo "submit report" -d tomorrow -t work
+jasem todo "renew passport" -d +3w
+jasem track 2h "design work" -d yesterday
 ```
 
-`tomorrow`, `next friday`, `in 3 days`, weekday names, etc. all resolve the same
-way; only the **displayed** date and any **explicit numeric date you type** are
-Jalali. See [[Natural Language Input]] for the full phrase list.
+`tomorrow`, `next friday`, `+3d`, weekday names, etc. all resolve the same way;
+only the **displayed** date and any **explicit numeric date you type** are
+Jalali. See [[Dates and Values]] for the full list.
 
 ## Turning it off
 

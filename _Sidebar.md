@@ -10,10 +10,9 @@
 * [[Time Tracking]]
 * [[Spending]]
 * [[Dashboard]]
-* [[Natural Language Input]]
+* [[Dates and Values]]
 
 **Configuration**
-* [[AI Backends]]
 * [[Configuration]]
 * [[Jalali Calendar]]
 * [[Data Files]]

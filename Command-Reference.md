@@ -17,81 +17,100 @@ jasem <todo|track|acc> …   the three namespaces (below)
 ## Tasks — `jasem todo`
 
 ```text
-jasem todo "<text>"            add a task (deadline, priority, tags auto-detected)
-jasem todo add "<text>"        force-add (text that starts with a command word)
+jasem todo "<title>" [-d DATE] [-p PRIO] [-t TAG]...   add a task
+jasem todo add "<title>" [options]   add a title that starts with a command word
 
 jasem todo                     open tasks, soonest deadline first
-jasem todo list [cat…]         same; filter by one or more categories  (alias: ls)
+jasem todo list [-t TAG]...    same; keep tasks with all the tags   (alias: ls)
 jasem todo today               due today
 jasem todo week                due within the next 7 days
 jasem todo overdue             past deadline, not done (red)
-jasem todo all [cat…]          everything, including completed
+jasem todo all [-t TAG]...     everything, including completed
 jasem todo tags                categories in use (open tasks), with counts
 jasem todo find "<text>"       search titles & tags          (alias: search)
 
-jasem todo done <id>…          mark task(s) complete
+jasem todo done <id>…          mark task(s) complete   (also: done @<list> <id>…)
 jasem todo rm <id>…            delete task(s)        (aliases: remove, del, delete)
-jasem todo set <id> <field> <value>                 edit one field   (alias: edit)
+jasem todo edit <id> [--title T] [-d DATE] [-p PRIO] [-t TAG]...   change fields
 ```
 
-**`set` fields:** `priority` (`prio`,`p`) → high·medium·low ·
-`deadline` (`due`,`date`,`d`) → a date phrase or a clear-word ·
-`category` (`tag`,`tags`,`c`) → space/comma tags or a clear-word.
+**Options:** `-d` (`--due`, `--date`) deadline · `-p` (`--priority`)
+`high`·`medium`·`low` or `h`·`m`·`l` · `-t` (`--tag`, `--tags`) tag, repeatable
+or comma-separated · `--title` (edit only).
 
 ```text
-jasem todo set 3 priority high
-jasem todo set 3 deadline next friday
-jasem todo set 3 deadline none           # clear it
-jasem todo set 3 category work finance   # replace tags
+jasem todo "pay rent" -d fri -p high -t finance
+jasem todo edit 3 -p high
+jasem todo edit 3 -d "next friday"
+jasem todo edit 3 -d none                 # clear it
+jasem todo edit 3 -t work -t finance      # replace tags
+```
+
+### Named lists
+
+```text
+jasem todo @<list> …           run any todo command above against a named list
+jasem todo lists               every list, with open counts
+jasem todo move <id>… <list>   move task(s) to another list      (alias: mv)
+jasem todo @default            the unnamed list                  (alias: @-)
+```
+
+The `@<list>` selector is always the **first** argument. `JASEM_LIST` sets the
+list used when it is omitted. See [[Tasks]].
+
+```text
+jasem todo @work "ship the release" -d fri -p high
+jasem todo @work overdue
+jasem todo @work move 1 2 personal
 ```
 
 ## Time — `jasem track`
 
 ```text
-jasem track "<text>"          log time (duration, date & tag auto-detected)
+jasem track <duration> "<work>" [-d DATE] [-t TAG]   log time (prints the id)
 
-jasem track list [period] [tag]     logged entries        (default period: all)
-jasem track tags                    categories in use, with counts
-jasem track report [period] [tag]   totals · by-tag · timeline · top activities
-                                                          (default period: week)
-jasem track rm <id>…                delete entries   (remove, del, delete)
-jasem track set <id> <field> <value>                edit one field   (alias: edit)
+jasem track list [period] [-t TAG]     logged entries        (default period: all)
+jasem track tags                       categories in use, with counts
+jasem track report [period] [-t TAG]   totals · by-tag · timeline · top activities
+                                                             (default period: week)
+jasem track rm <id>…                   delete entries   (remove, del, delete)
+jasem track edit <id> [--time D] [--work W] [-d DATE] [-t TAG]   change fields
 ```
 
-**`set` fields:** `time` (`duration`,`dur`,`t`) · `work` (`desc`,`description`,`w`)
-· `date` (`day`,`d`) · `tag` (`category`,`c`).
-
 ```text
-jasem track set 3 time 1h30min
-jasem track set 3 work "reviewing the PR"
-jasem track set 3 date yesterday
-jasem track set 3 tag personal
+jasem track 1h30m "code review" -t work
+jasem track 45m emails -d yesterday
+jasem track edit 3 --time 1h30min
+jasem track edit 3 --work "reviewing the PR" -t personal
 ```
 
 ## Spending — `jasem acc`
 
 ```text
-jasem acc "<text>"            record spending (amount, date & tag auto-detected)
+jasem acc <amount> "<title>" [-n NOTE] [-d DATE] [-t TAG]   record spending
 
-jasem acc list [period] [tag]       recorded spending     (default period: all)
-jasem acc tags                      categories in use, with counts
-jasem acc report [period] [tag]     totals · by-tag · timeline · top spends
-                                                          (default period: week)
-jasem acc rm <id>…                  delete record(s)  (remove, del, delete)
-jasem acc set <id> <field> <value>                  edit one field   (alias: edit)
+jasem acc list [period] [-t TAG]       recorded spending     (default period: all)
+jasem acc tags                         categories in use, with counts
+jasem acc report [period] [-t TAG]     totals · by-tag · timeline · top spends
+                                                             (default period: week)
+jasem acc rm <id>…                     delete record(s)  (remove, del, delete)
+jasem acc edit <id> [--amount A] [--title T] [-n NOTE] [-d DATE] [-t TAG]
 ```
-
-**`set` fields:** `amount` (`amt`,`cost`,`price`,`a`) · `title` (`name`,`t`) ·
-`description` (`desc`,`note`,`details`) · `date` (`day`,`d`) · `tag`
-(`category`,`c`).
 
 ```text
-jasem acc set 3 amount 60k
-jasem acc set 3 title "dinner out"
-jasem acc set 3 description "team celebration"
-jasem acc set 3 date yesterday
-jasem acc set 3 tag food
+jasem acc 50k "lunch with the team" -t food
+jasem acc edit 3 --amount 60k
+jasem acc edit 3 --title "dinner out" -n "team celebration"
+jasem acc edit 3 -d yesterday -t food
 ```
+
+## Options in general
+
+* Options go anywhere after the subcommand; each takes one value
+  (`-d "next friday"`, or `--due="next friday"`).
+* `--` ends the options, so the rest is text.
+* `-h` / `--help` after a namespace (`jasem todo -h`) shows the full reference.
+* Any unknown option or unreadable value is reported and nothing is saved.
 
 ## Periods (for `list` / `report`)
 
@@ -107,25 +126,23 @@ all      everything (anchored at your earliest entry)
 ## Clear-words (to empty a field)
 
 `none` · `no` · `clear` · `remove` · `-` · `n/a` · `na` · `null`
-(deadline/category clear; `track` tag → `work`; `acc` tag → `general`;
-`acc` description → empty).
+(`todo -d`/`-t` clear; `track -t` → `work`; `acc -t` → `general`;
+`acc -n` → empty).
 
-## Date phrases (a sampler)
+## Dates (a sampler)
 
 ```text
-today · tomorrow · yesterday · next friday · in 3 days · in 2 weeks ·
-next week · next month · eow / end of week · june 20 · 2026-07-01 · none
+today · tomorrow · yesterday · fri · next fri · last mon · +3d · -2d · +2w ·
++1m · in 3 days · next week · eow · june 20 · 2026-07-01 · none
 ```
 
-Full grammar: [[Natural Language Input]].
+Full grammar: [[Dates and Values]].
 
 ## Key environment variables
 
 ```text
-JASEM_PROVIDER   ollama (default) · openai · anthropic
-JASEM_MODEL      model id
-JASEM_API_KEY    key for openai / anthropic
 JASEM_DIR        data directory (default ~/.jasem)
+JASEM_LIST       default task list
 JASEM_JALALI     true → Persian calendar
 JASEM_ACCENT     accent colour name or r,g,b
 NO_COLOR         force plain text

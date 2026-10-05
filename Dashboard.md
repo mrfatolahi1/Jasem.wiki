@@ -9,7 +9,7 @@ jasem
 ```
 
 The dashboard is built **entirely from your local Markdown files** and renders
-**fully offline** — it never calls a model. It's the fastest way to answer "what
+**fully offline**. It's the fastest way to answer "what
 should I be doing, and where did my time and money go?"
 
 ## What it draws from
